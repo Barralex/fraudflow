@@ -1,28 +1,27 @@
 CREATE TABLE IF NOT EXISTS fraud_alerts (
-    id SERIAL PRIMARY KEY,
-    event_id VARCHAR(36) NOT NULL,
-    event_type VARCHAR(20) NOT NULL,
-    fraud_type VARCHAR(50) NOT NULL,
-    fraud_score FLOAT NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    event_id TEXT,
+    user_id TEXT,
+    seller_id TEXT,
+    fraud_type TEXT NOT NULL,
+    fraud_score DOUBLE PRECISION NOT NULL,
     details TEXT,
-    user_id VARCHAR(50),
-    seller_id VARCHAR(50),
-    ip VARCHAR(45),
-    amount DECIMAL(12,2),
-    raw_event JSONB,
-    detected_at TIMESTAMP DEFAULT NOW()
+    event_payload JSONB,
+    worker_id TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS failed_events (
-    id SERIAL PRIMARY KEY,
-    event_id VARCHAR(36),
-    raw_event JSONB,
+    id BIGSERIAL PRIMARY KEY,
+    event_id TEXT,
+    event_payload JSONB,
     error_message TEXT,
     retry_count INTEGER DEFAULT 0,
-    failed_at TIMESTAMP DEFAULT NOW()
+    original_ts TEXT,
+    failed_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_fraud_alerts_fraud_type ON fraud_alerts(fraud_type);
-CREATE INDEX idx_fraud_alerts_user_id ON fraud_alerts(user_id);
-CREATE INDEX idx_fraud_alerts_detected_at ON fraud_alerts(detected_at);
-CREATE INDEX idx_fraud_alerts_seller_id ON fraud_alerts(seller_id);
+CREATE INDEX IF NOT EXISTS idx_fraud_alerts_fraud_type ON fraud_alerts(fraud_type);
+CREATE INDEX IF NOT EXISTS idx_fraud_alerts_user_id ON fraud_alerts(user_id);
+CREATE INDEX IF NOT EXISTS idx_fraud_alerts_created_at ON fraud_alerts(created_at);
+CREATE INDEX IF NOT EXISTS idx_fraud_alerts_seller_id ON fraud_alerts(seller_id);
